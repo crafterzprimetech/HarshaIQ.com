@@ -1,0 +1,17 @@
+{
+  "name": "HarshaIQ",
+  "short_name": "HarshaIQ",
+  "description": "Multilingual AI assistant for chat, documents, study mode, voice, and visualizations.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "icons": [
+    {
+      "src": "/harshaiq-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
