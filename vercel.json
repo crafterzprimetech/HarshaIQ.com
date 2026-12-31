@@ -39,7 +39,7 @@
       ]
     },
     {
-      "source": "/(harshaiq-logo\\.png|og-image\\.jpg|og-image\\.png|favicon\\.svg)",
+      "source": "/(harshaiq-logo\\.png|og-image\\.jpg)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400" }
       ]
@@ -51,19 +51,7 @@
       "destination": "/api/index.py"
     },
     {
-      "source": "/features",
-      "destination": "/features.html"
-    },
-    {
-      "source": "/about",
-      "destination": "/about.html"
-    },
-    {
-      "source": "/faq",
-      "destination": "/faq.html"
-    },
-    {
-      "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|sw\\.js|harshaiq-logo\\.png|og-image\\.jpg|og-image\\.png|favicon\\.ico|favicon\\.svg|apple-touch-icon\\.png|features\\.html|about\\.html|faq\\.html).*)",
+      "source": "/((?!assets/|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|sw\\.js|harshaiq-logo\\.png|og-image\\.jpg|favicon\\.ico).*)",
       "destination": "/index.html"
     }
   ]

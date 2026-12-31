@@ -1,5 +1,5 @@
-const CACHE_NAME = 'harshaiq-shell-v3';
-const IMMUTABLE_PATHS = ['/assets/', '/harshaiq-logo.png', '/favicon.svg', '/manifest.webmanifest'];
+const CACHE_NAME = 'harshaiq-shell-v4';
+const IMMUTABLE_PATHS = ['/assets/', '/harshaiq-logo.png', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -7,7 +7,7 @@ self.addEventListener('install', (event) => {
     caches
       .open(CACHE_NAME)
       .then((cache) =>
-        cache.addAll(['/', '/manifest.webmanifest', '/favicon.svg', '/harshaiq-logo.png']).catch(() => {})
+        cache.addAll(['/', '/manifest.webmanifest', '/harshaiq-logo.png']).catch(() => {})
       )
   );
 });
