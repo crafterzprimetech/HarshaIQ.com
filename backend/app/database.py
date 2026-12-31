@@ -1,17 +1,30 @@
+import logging
 from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator
+
+try:
+    import certifi
+except ImportError:  # pragma: no cover - optional fallback for local dev
+    certifi = None
 
 from fastapi import FastAPI
 from pymongo import AsyncMongoClient
 
 from app.core.config import get_settings
 
+logger = logging.getLogger(__name__)
+
 
 async def init_database(app: FastAPI) -> Any:
     if hasattr(app.state, "database"):
         return app.state.database
     settings = get_settings()
-    client = AsyncMongoClient(settings.mongodb_url, serverSelectionTimeoutMS=5000)
+    client_kwargs: dict[str, Any] = {"serverSelectionTimeoutMS": 5000}
+    if certifi is not None and (
+        settings.mongodb_url.startswith("mongodb+srv://") or "mongodb.net" in settings.mongodb_url
+    ):
+        client_kwargs["tlsCAFile"] = certifi.where()
+    client = AsyncMongoClient(settings.mongodb_url, **client_kwargs)
     await client.admin.command("ping")
     database = client[settings.mongodb_database]
     await database.users.create_index("email", unique=True)
@@ -27,12 +40,17 @@ async def init_database(app: FastAPI) -> Any:
     await database.shared_chats.create_index([("user_id", 1), ("conversation_id", 1)])
     app.state.mongo_client = client
     app.state.database = database
+    app.state.db_error = None
     return database
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    await init_database(app)
+    try:
+        await init_database(app)
+    except Exception as exc:
+        logger.exception("Database initialization failed during startup")
+        app.state.db_error = f"{type(exc).__name__}: {exc}"
     try:
         yield
     finally:

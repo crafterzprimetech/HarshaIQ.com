@@ -9,7 +9,7 @@ from slowapi import _rate_limit_exceeded_handler
 
 from app.api.routes import limiter, router
 from app.core.config import get_settings
-from app.database import lifespan as database_lifespan
+from app.database import init_database, lifespan as database_lifespan
 
 
 @asynccontextmanager
@@ -36,4 +36,9 @@ app.include_router(router)
 
 @app.get("/api/health")
 async def health() -> dict[str, str]:
-    return {"status": "ok"}
+    if not hasattr(app.state, "database"):
+        try:
+            await init_database(app)
+        except Exception as exc:
+            return {"status": "degraded", "database": f"{type(exc).__name__}: {exc}"}
+    return {"status": "ok", "database": "connected"}
