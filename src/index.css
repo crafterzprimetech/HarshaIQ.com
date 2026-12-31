@@ -106,9 +106,6 @@ textarea {
 }
 
 .chat-app {
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100dvh;
   overscroll-behavior: none;
   font-family: var(--font-sans);
   background: var(--bg-main);

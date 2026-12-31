@@ -159,11 +159,14 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [viewportMetrics, setViewportMetrics] = useState(() => {
-    if (typeof window === 'undefined') return { height: null, offsetTop: 0 };
+    if (typeof window === 'undefined') return { active: false, height: null, offsetTop: 0 };
     const vv = window.visualViewport;
+    if (!vv) return { active: false, height: null, offsetTop: 0 };
+    const active = vv.offsetTop > 0 || vv.height < window.innerHeight - 20;
     return {
-      height: Math.round(vv?.height || document.documentElement?.clientHeight || window.innerHeight),
-      offsetTop: Math.round(vv?.offsetTop || 0),
+      active,
+      height: Math.round(vv.height),
+      offsetTop: Math.round(vv.offsetTop),
     };
   });
 
@@ -175,14 +178,16 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
 
     const syncViewport = () => {
       const vv = window.visualViewport;
-      const nextHeight = Math.round(
-        vv?.height || document.documentElement?.clientHeight || window.innerHeight
-      );
-      const nextOffsetTop = Math.round(vv?.offsetTop || 0);
+      if (!vv) return;
+      const nextHeight = Math.round(vv.height);
+      const nextOffsetTop = Math.round(vv.offsetTop);
+      const nextActive = nextOffsetTop > 0 || nextHeight < window.innerHeight - 20;
       setViewportMetrics((prev) =>
-        prev.height === nextHeight && prev.offsetTop === nextOffsetTop
+        prev.active === nextActive &&
+        prev.height === nextHeight &&
+        prev.offsetTop === nextOffsetTop
           ? prev
-          : { height: nextHeight, offsetTop: nextOffsetTop }
+          : { active: nextActive, height: nextHeight, offsetTop: nextOffsetTop }
       );
       if (window.scrollY !== 0 || window.scrollX !== 0) {
         window.scrollTo(0, 0);
@@ -1246,15 +1251,16 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
 
   return (
     <div
-      className={`chat-app fixed inset-x-0 flex flex-col overflow-hidden ${theme === 'light' ? 'theme-light' : 'theme-dark'}`}
+      className={`chat-app fixed inset-0 flex flex-col overflow-hidden ${theme === 'light' ? 'theme-light' : 'theme-dark'}`}
       style={
-        viewportMetrics.height
+        viewportMetrics.active && viewportMetrics.height
           ? {
               top: `${viewportMetrics.offsetTop}px`,
+              bottom: 'auto',
               height: `${viewportMetrics.height}px`,
               maxHeight: `${viewportMetrics.height}px`,
             }
-          : { top: 0, height: '100dvh', maxHeight: '100dvh' }
+          : undefined
       }
     >
       <Sidebar
@@ -1853,14 +1859,17 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
               rows={1}
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              onFocus={() => {
+                onFocus={() => {
                 const sync = () => {
                   window.scrollTo(0, 0);
                   const vv = window.visualViewport;
                   if (vv) {
+                    const nextHeight = Math.round(vv.height);
+                    const nextOffsetTop = Math.round(vv.offsetTop);
                     setViewportMetrics({
-                      height: Math.round(vv.height),
-                      offsetTop: Math.round(vv.offsetTop),
+                      active: nextOffsetTop > 0 || nextHeight < window.innerHeight - 20,
+                      height: nextHeight,
+                      offsetTop: nextOffsetTop,
                     });
                   }
                 };
