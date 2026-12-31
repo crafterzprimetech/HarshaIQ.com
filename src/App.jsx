@@ -1,11 +1,22 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import AuthPage from './components/AuthPage';
 import { SEO_ROUTES, SITE_URL } from './data/seoConfig';
-import { api, clearAccessToken, getAccessToken } from './services/api';
+import {
+  api,
+  clearAccessToken,
+  getAccessToken,
+  getCachedUser,
+  getStoredTheme,
+  setCachedUser,
+} from './services/api';
 import { applyRouteSeo } from './utils/seo';
 
 const ChatInterface = lazy(() => import('./components/ChatInterface'));
 const SharedChatView = lazy(() => import('./components/SharedChatView'));
+
+if (typeof window !== 'undefined' && getAccessToken()) {
+  void import('./components/ChatInterface');
+}
 
 function normalizePathname(rawPath) {
   if (!rawPath || rawPath === '/') return '/';
@@ -25,8 +36,10 @@ export default function App() {
   const [pathname, setPathname] = useState(() =>
     typeof window !== 'undefined' ? normalizePathname(window.location.pathname) : '/'
   );
-  const [user, setUser] = useState(null);
-  const [authLoading, setAuthLoading] = useState(Boolean(getAccessToken()));
+  const [user, setUser] = useState(() => (getAccessToken() ? getCachedUser() : null));
+  const [authLoading, setAuthLoading] = useState(() =>
+    Boolean(getAccessToken() && !getCachedUser())
+  );
   const [language, setLanguage] = useState(() => {
     try {
       return localStorage.getItem('harsha_ai_language') || 'en';
@@ -73,14 +86,26 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (!getAccessToken()) return undefined;
+    const token = getAccessToken();
+    if (!token) return undefined;
+    // Start loading ChatInterface immediately in parallel with token check.
+    void import('./components/ChatInterface');
     let cancelled = false;
     api
       .me()
       .then((authenticatedUser) => {
-        if (!cancelled) setUser(authenticatedUser);
+        if (!cancelled) {
+          setUser(authenticatedUser);
+          setCachedUser(authenticatedUser);
+        }
       })
-      .catch(() => clearAccessToken())
+      .catch((err) => {
+        if (cancelled) return;
+        if (err?.status === 401 || err?.status === 403 || !getCachedUser()) {
+          clearAccessToken();
+          setUser(null);
+        }
+      })
       .finally(() => {
         if (!cancelled) setAuthLoading(false);
       });
@@ -120,26 +145,21 @@ export default function App() {
     });
   }, [pathname, isKnownPublicRoute, sharedSlug, user]);
 
+  const isDark = getStoredTheme() === 'dark';
+  const fallbackClass = `flex min-h-screen items-center justify-center text-sm ${
+    isDark ? 'bg-[#000000] text-white/70' : 'bg-[#f7f7f8] text-slate-600'
+  }`;
+
   if (sharedSlug) {
     return (
-      <Suspense
-        fallback={
-          <div className="flex min-h-screen items-center justify-center bg-[#f7f7f8] text-sm text-slate-600">
-            Loading shared chat…
-          </div>
-        }
-      >
+      <Suspense fallback={<div className={fallbackClass}>Loading shared chat…</div>}>
         <SharedChatView slug={sharedSlug} />
       </Suspense>
     );
   }
 
   if (authLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f7f7f8] text-sm text-slate-600">
-        Restoring your secure session…
-      </div>
-    );
+    return <div className={fallbackClass}>Restoring your secure session…</div>;
   }
 
   if (!user) {
@@ -175,13 +195,7 @@ export default function App() {
   }
 
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#f7f7f8] text-sm text-slate-600">
-          Loading your assistant…
-        </div>
-      }
-    >
+    <Suspense fallback={<div className={fallbackClass}>Loading your assistant…</div>}>
       <ChatInterface
         user={user}
         onLogout={() => {

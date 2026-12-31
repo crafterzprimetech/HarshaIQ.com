@@ -1,5 +1,6 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
 const TOKEN_KEY = 'harsha_ai_access_token';
+const USER_KEY = 'harsha_ai_user';
 const THEME_KEY = 'harsha_ai_theme';
 
 async function fetchApi(url, options) {
@@ -19,8 +20,30 @@ export function getAccessToken() {
   return localStorage.getItem(TOKEN_KEY);
 }
 
+export function getCachedUser() {
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setCachedUser(user) {
+  try {
+    if (user) {
+      localStorage.setItem(USER_KEY, JSON.stringify(user));
+    } else {
+      localStorage.removeItem(USER_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function clearAccessToken() {
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
 }
 
 export function getStoredTheme() {
@@ -60,7 +83,9 @@ async function request(path, options = {}) {
     } catch {
       // The response body was not JSON.
     }
-    throw new Error(message);
+    const err = new Error(message);
+    err.status = response.status;
+    throw err;
   }
   if (response.status === 204) return null;
   return response.json();
@@ -72,6 +97,7 @@ async function authenticate(path, credentials) {
     body: JSON.stringify(credentials),
   });
   localStorage.setItem(TOKEN_KEY, result.access_token);
+  setCachedUser(result.user);
   return result.user;
 }
 

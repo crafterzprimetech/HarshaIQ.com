@@ -175,7 +175,7 @@ export default function PublicSeoSections({ isLight, activeSection = 'home', onN
             <h3 className={`text-base font-semibold leading-snug ${headingClass}`}>
               {item.question}
             </h3>
-            <p className={`mt-2 text-sm leading-relaxed ${mutedClass}`}>
+            <p className={`mt-2 text-sm leading-relaxed [overflow-wrap:anywhere] ${mutedClass}`}>
               {item.answer}
             </p>
           </article>
