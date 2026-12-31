@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AlertCircle, ArrowDown, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { SEO_ROUTES } from '../data/seoConfig';
 import { TRANSLATIONS } from '../data/translations';
@@ -32,11 +32,28 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
   const [success, setSuccess] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const passwordInputRef = useRef(null);
+
   const t = TRANSLATIONS[language] || TRANSLATIONS.en;
   const isLight = getStoredTheme() === 'light';
   const routeMeta = SEO_ROUTES[routePath] || SEO_ROUTES['/'];
   const isHomeRoute = routePath === '/';
   const heroCopy = ROUTE_HERO_COPY[routePath];
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('theme-light', isLight);
+    document.documentElement.classList.toggle('theme-dark', !isLight);
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', isLight ? '#f7f7f8' : '#000000');
+    }
+  }, [isLight]);
+
+  useEffect(() => {
+    // Pre-warm serverless backend + DB pool and prefetch ChatInterface chunk while user enters credentials.
+    api.warmup();
+    void import('./ChatInterface');
+  }, []);
 
   const handleLinkClick = (event, targetPath) => {
     if (!onNavigate) return;
@@ -56,6 +73,7 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (submitting) return;
     setError('');
     setSuccess('');
 
@@ -92,6 +110,7 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
         setShowPassword(false);
         setShowConfirmPassword(false);
         setSuccess('Account created successfully. Please sign in to continue.');
+        window.setTimeout(() => passwordInputRef.current?.focus(), 40);
       } else {
         const authenticatedUser = await api.login({ email: trimmedEmail, password });
         onLogin(authenticatedUser);
@@ -104,40 +123,40 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
   };
 
   const fieldClass = isLight
-    ? 'h-[46px] w-full rounded-[10px] border border-black/20 bg-white px-3.5 text-sm text-[#000000] outline-none transition placeholder:text-black/45 focus:border-black/50'
-    : 'h-[46px] w-full rounded-[10px] border border-[#454545] bg-[#1e1e1e] px-3.5 text-sm text-[#f5f5f5] outline-none transition placeholder:text-white/55 focus:border-white/60';
+    ? 'h-[46px] w-full rounded-[10px] border border-black/20 bg-white px-3.5 text-base sm:text-sm text-[#000000] outline-none transition placeholder:text-black/45 focus:border-black/50'
+    : 'h-[46px] w-full rounded-[10px] border border-white/25 bg-[#000000] px-3.5 text-base sm:text-sm text-[#ffffff] outline-none transition placeholder:text-white/55 focus:border-white/70';
   const passwordInputClass = `${fieldClass} pr-12`;
   const eyeBtnClass = isLight
     ? 'absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-black/55 transition hover:text-black'
-    : 'absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-white/55 transition hover:text-white';
+    : 'absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-white/60 transition hover:text-white';
   const navLinkClass = (active) =>
-    `rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+    `rounded-lg px-2 py-1.5 text-[11px] sm:px-2.5 sm:text-xs font-medium transition whitespace-nowrap ${
       active
         ? isLight
           ? 'bg-black/10 text-black'
           : 'bg-white/15 text-white'
         : isLight
           ? 'text-black/70 hover:bg-black/5 hover:text-black'
-          : 'text-white/70 hover:bg-white/10 hover:text-white'
+          : 'text-white/75 hover:bg-white/10 hover:text-white'
     }`;
 
   const authCardSection = (
     <section
       id="auth-panel"
       aria-labelledby="auth-heading"
-      className={`mx-auto flex w-full max-w-[360px] flex-col items-center justify-center px-5 ${
-        isHomeRoute ? 'min-h-[calc(100dvh-3.5rem)] py-10' : 'py-12'
+      className={`mx-auto flex w-full max-w-[380px] flex-col items-center justify-center px-4 sm:px-5 ${
+        isHomeRoute ? 'min-h-[calc(100dvh-3.5rem)] py-8 sm:py-10' : 'py-10 sm:py-12'
       }`}
     >
       <div className="mb-6 flex w-full flex-col items-center text-center">
-        <div className="relative mb-1.5 h-[68px] w-[min(300px,85vw)] overflow-hidden">
+        <div className="relative mb-1.5 h-[62px] w-[min(280px,84vw)] overflow-hidden sm:h-[68px] sm:w-[min(300px,85vw)]">
           <img
             src="/harshaiq-logo.png"
             alt="HarshaIQ AI Assistant Logo"
             width="512"
             height="512"
             fetchpriority="high"
-            className={`pointer-events-none absolute left-1/2 top-1/2 h-[440px] w-[440px] max-w-none -translate-x-1/2 -translate-y-1/2 ${
+            className={`pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] max-w-none -translate-x-1/2 -translate-y-1/2 sm:h-[440px] sm:w-[440px] ${
               isLight ? 'invert hue-rotate-180 mix-blend-multiply' : 'mix-blend-screen'
             }`}
           />
@@ -146,21 +165,21 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
           <>
             <h1
               id="auth-heading"
-              className={`font-serif text-[25px] font-semibold tracking-tight ${
-                isLight ? 'text-[#000000]' : 'text-[#f5f5f5]'
+              className={`font-serif text-[23px] font-semibold tracking-tight sm:text-[25px] ${
+                isLight ? 'text-[#000000]' : 'text-[#ffffff]'
               }`}
             >
               HarshaIQ – {mode === 'signin' ? t.authWelcome : t.createAccount}
             </h1>
-            <p className={`mt-1.5 text-xs leading-relaxed ${isLight ? 'text-black/65' : 'text-white/65'}`}>
+            <p className={`mt-1.5 text-xs leading-relaxed ${isLight ? 'text-black/65' : 'text-white/70'}`}>
               Smart AI assistant for writing, learning, coding, and document Q&amp;A.
             </p>
           </>
         ) : (
           <h2
             id="auth-heading"
-            className={`font-serif text-[24px] font-semibold tracking-tight ${
-              isLight ? 'text-[#000000]' : 'text-[#f5f5f5]'
+            className={`font-serif text-[23px] font-semibold tracking-tight sm:text-[24px] ${
+              isLight ? 'text-[#000000]' : 'text-[#ffffff]'
             }`}
           >
             {mode === 'signin' ? t.authWelcome : t.createAccount}
@@ -172,7 +191,7 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
         <div
           role="alert"
           className={`mb-4 flex w-full items-start gap-2.5 rounded-xl p-3 text-sm ${
-            isLight ? 'border border-red-200 bg-red-50 text-red-700' : 'bg-[#292020] text-red-200'
+            isLight ? 'border border-red-200 bg-red-50 text-red-700' : 'border border-red-900/60 bg-[#1a0505] text-red-200'
           }`}
         >
           <AlertCircle size={18} className="mt-0.5 shrink-0" />
@@ -183,7 +202,7 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
         <div
           role="status"
           className={`mb-4 flex w-full items-start gap-2.5 rounded-xl p-3 text-sm ${
-            isLight ? 'border border-green-200 bg-green-50 text-green-700' : 'bg-[#202920] text-green-200'
+            isLight ? 'border border-green-200 bg-green-50 text-green-700' : 'border border-green-900/60 bg-[#051a08] text-green-200'
           }`}
         >
           <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
@@ -191,7 +210,7 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="w-full space-y-3.5">
+      <form onSubmit={handleSubmit} className="w-full space-y-3.5" aria-busy={submitting}>
         {mode === 'register' && (
           <label className="block">
             <span className="sr-only">{t.fullName}</span>
@@ -215,6 +234,7 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
             type="email"
             name="email"
             autoComplete="email"
+            inputMode="email"
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -226,6 +246,7 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
         <label className="relative block">
           <span className="sr-only">{t.password}</span>
           <input
+            ref={passwordInputRef}
             type={showPassword ? 'text' : 'password'}
             name="password"
             autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
@@ -272,15 +293,21 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
         <button
           type="submit"
           disabled={submitting}
-          className={`mt-1 flex h-[46px] w-full items-center justify-center rounded-[10px] px-4 text-sm font-semibold transition disabled:cursor-wait disabled:opacity-60 ${
+          className={`mt-1 flex h-[46px] w-full items-center justify-center rounded-[10px] px-4 text-sm font-semibold transition disabled:cursor-wait disabled:opacity-65 ${
             isLight ? 'bg-[#000000] text-white hover:bg-black/85' : 'bg-white text-black hover:bg-white/90'
           }`}
         >
-          {submitting ? 'Please wait…' : mode === 'signin' ? t.signIn : t.createAccount}
+          {submitting
+            ? mode === 'signin'
+              ? 'Signing in…'
+              : 'Creating account…'
+            : mode === 'signin'
+              ? t.signIn
+              : t.createAccount}
         </button>
       </form>
 
-      <p className={`mt-6 text-center text-xs ${isLight ? 'text-black/65' : 'text-white/60'}`}>
+      <p className={`mt-6 text-center text-xs ${isLight ? 'text-black/65' : 'text-white/65'}`}>
         {mode === 'signin' ? t.noAccount : t.haveAccount}{' '}
         <button
           type="button"
@@ -297,7 +324,7 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
         <a
           href="#features"
           className={`mt-7 inline-flex items-center gap-1 text-xs font-medium transition hover:opacity-80 ${
-            isLight ? 'text-black/55' : 'text-white/55'
+            isLight ? 'text-black/55' : 'text-white/60'
           }`}
         >
           <span>Explore features &amp; FAQ</span>
@@ -310,27 +337,31 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
   return (
     <div
       className={`min-h-screen min-h-[100dvh] overflow-x-hidden ${
-        isLight ? 'bg-[#f7f7f8] text-[#000000]' : 'bg-[#121212] text-[#f5f5f5]'
+        isLight ? 'bg-[#f7f7f8] text-[#000000]' : 'bg-[#000000] text-[#ffffff]'
       }`}
     >
       <header
         className={`sticky top-0 z-20 border-b backdrop-blur-md ${
           isLight
-            ? 'border-black/10 bg-[#f7f7f8]/90'
-            : 'border-white/10 bg-[#121212]/90'
+            ? 'border-black/10 bg-[#f7f7f8]/95'
+            : 'border-white/15 bg-[#000000]/95'
         }`}
       >
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-5">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5">
           <a
             href="/"
             onClick={(e) => handleLinkClick(e, '/')}
-            className="text-sm font-semibold tracking-tight"
+            className="shrink-0 text-sm font-semibold tracking-tight"
           >
             Harsha<span className="text-[#f97316]">IQ</span>
           </a>
 
-          <nav aria-label="Primary navigation" className="flex items-center gap-1 sm:gap-2">
-            <a href="/" onClick={(e) => handleLinkClick(e, '/')} className={navLinkClass(routePath === '/')}>
+          <nav aria-label="Primary navigation" className="flex min-w-0 items-center gap-0.5 sm:gap-2">
+            <a
+              href="/"
+              onClick={(e) => handleLinkClick(e, '/')}
+              className={`${navLinkClass(routePath === '/')} hidden sm:inline-block`}
+            >
               Home
             </a>
             <a
@@ -357,7 +388,7 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
             <button
               type="button"
               onClick={scrollToAuth}
-              className={`ml-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`ml-1 shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition sm:px-3 sm:text-xs ${
                 isLight ? 'bg-black text-white hover:bg-black/85' : 'bg-white text-black hover:bg-white/90'
               }`}
             >
@@ -369,17 +400,17 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
 
       <main>
         {!isHomeRoute && heroCopy && (
-          <section className="mx-auto max-w-5xl px-5 pt-10 pb-2">
+          <section className="mx-auto max-w-5xl px-5 pt-8 pb-2 sm:pt-10">
             <h1
-              className={`font-serif text-3xl font-semibold tracking-tight sm:text-4xl ${
-                isLight ? 'text-[#000000]' : 'text-[#f5f5f5]'
+              className={`font-serif text-2xl font-semibold tracking-tight sm:text-4xl ${
+                isLight ? 'text-[#000000]' : 'text-[#ffffff]'
               }`}
             >
               {heroCopy.heading}
             </h1>
             <p
               className={`mt-3 max-w-3xl text-sm leading-relaxed sm:text-base ${
-                isLight ? 'text-black/70' : 'text-white/70'
+                isLight ? 'text-black/70' : 'text-white/75'
               }`}
             >
               {heroCopy.lead}
@@ -405,7 +436,7 @@ export default function AuthPage({ onLogin, language, routePath = '/', onNavigat
               onNavigate={onNavigate}
               onFocusAuth={scrollToAuth}
             />
-            <div className={`border-t ${isLight ? 'border-black/10' : 'border-white/10'}`}>
+            <div className={`border-t ${isLight ? 'border-black/10' : 'border-white/15'}`}>
               {authCardSection}
             </div>
           </>

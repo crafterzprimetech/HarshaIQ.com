@@ -22,10 +22,10 @@ const FEATURE_ICONS = [Globe, Code2, FileText, BookOpen, Mic, Lock];
 export default function PublicSeoSections({ isLight, activeSection = 'home', onNavigate, onFocusAuth }) {
   const cardClass = isLight
     ? 'rounded-2xl border border-black/10 bg-white p-5 shadow-sm'
-    : 'rounded-2xl border border-white/10 bg-[#1a1a1a] p-5';
-  const mutedClass = isLight ? 'text-black/70' : 'text-white/70';
-  const subtleClass = isLight ? 'text-black/55' : 'text-white/55';
-  const headingClass = isLight ? 'text-[#000000]' : 'text-[#f5f5f5]';
+    : 'rounded-2xl border border-white/15 bg-[#000000] p-5';
+  const mutedClass = isLight ? 'text-black/70' : 'text-white/75';
+  const subtleClass = isLight ? 'text-black/55' : 'text-white/60';
+  const headingClass = isLight ? 'text-[#000000]' : 'text-[#ffffff]';
   const badgeClass = isLight
     ? 'inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-black/[0.04] px-2.5 py-1 text-[11px] font-medium text-black/75'
     : 'inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-white/80';

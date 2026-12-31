@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator
@@ -19,25 +20,30 @@ async def init_database(app: FastAPI) -> Any:
     if hasattr(app.state, "database"):
         return app.state.database
     settings = get_settings()
-    client_kwargs: dict[str, Any] = {"serverSelectionTimeoutMS": 5000}
+    client_kwargs: dict[str, Any] = {
+        "serverSelectionTimeoutMS": 5000,
+        "connectTimeoutMS": 5000,
+        "maxPoolSize": 10,
+    }
     if certifi is not None and (
         settings.mongodb_url.startswith("mongodb+srv://") or "mongodb.net" in settings.mongodb_url
     ):
         client_kwargs["tlsCAFile"] = certifi.where()
     client = AsyncMongoClient(settings.mongodb_url, **client_kwargs)
-    await client.admin.command("ping")
     database = client[settings.mongodb_database]
-    await database.users.create_index("email", unique=True)
-    await database.conversations.create_index([("user_id", 1), ("updated_at", -1)])
-    await database.conversations.create_index([("user_id", 1), ("archived", 1), ("updated_at", -1)])
-    await database.conversations.create_index("expires_at", expireAfterSeconds=0)
-    await database.folders.create_index([("user_id", 1), ("name", 1)], unique=True)
-    await database.memories.create_index([("user_id", 1), ("created_at", -1)])
-    await database.documents.create_index([("user_id", 1), ("created_at", -1)])
-    await database.voice_usage.create_index([("user_id", 1), ("date", 1)], unique=True)
-    await database.study_scores.create_index([("user_id", 1), ("created_at", -1)])
-    await database.shared_chats.create_index("slug", unique=True)
-    await database.shared_chats.create_index([("user_id", 1), ("conversation_id", 1)])
+    await asyncio.gather(
+        database.users.create_index("email", unique=True),
+        database.conversations.create_index([("user_id", 1), ("updated_at", -1)]),
+        database.conversations.create_index([("user_id", 1), ("archived", 1), ("updated_at", -1)]),
+        database.conversations.create_index("expires_at", expireAfterSeconds=0),
+        database.folders.create_index([("user_id", 1), ("name", 1)], unique=True),
+        database.memories.create_index([("user_id", 1), ("created_at", -1)]),
+        database.documents.create_index([("user_id", 1), ("created_at", -1)]),
+        database.voice_usage.create_index([("user_id", 1), ("date", 1)], unique=True),
+        database.study_scores.create_index([("user_id", 1), ("created_at", -1)]),
+        database.shared_chats.create_index("slug", unique=True),
+        database.shared_chats.create_index([("user_id", 1), ("conversation_id", 1)]),
+    )
     app.state.mongo_client = client
     app.state.database = database
     app.state.db_error = None

@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import re
@@ -232,10 +233,11 @@ async def _maybe_save_explicit_memory(
 @limiter.limit("5/minute")
 async def register(request: Request, body: RegisterRequest, db: Any = Depends(database)) -> AuthResponse:
     email = str(body.email).lower()
+    hashed_pw = await asyncio.to_thread(hash_password, body.password)
     user = {
         "name": body.name,
         "email": email,
-        "password_hash": hash_password(body.password),
+        "password_hash": hashed_pw,
         "created_at": datetime.now(timezone.utc),
     }
     try:
@@ -250,7 +252,10 @@ async def register(request: Request, body: RegisterRequest, db: Any = Depends(da
 @limiter.limit("10/minute")
 async def login(request: Request, body: LoginRequest, db: Any = Depends(database)) -> AuthResponse:
     user = await db.users.find_one({"email": str(body.email).lower()})
-    if user is None or not verify_password(body.password, user["password_hash"]):
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    is_valid = await asyncio.to_thread(verify_password, body.password, user["password_hash"])
+    if not is_valid:
         raise HTTPException(status_code=401, detail="Invalid email or password")
     return AuthResponse(access_token=create_access_token(str(user["_id"])), user=to_user_response(user))
 
@@ -327,7 +332,8 @@ async def delete_account(
     user: Annotated[dict[str, Any], Depends(current_user)],
     db: Annotated[Any, Depends(database)],
 ) -> None:
-    if not verify_password(body.password, user["password_hash"]):
+    is_valid = await asyncio.to_thread(verify_password, body.password, user["password_hash"])
+    if not is_valid:
         raise HTTPException(status_code=403, detail="Incorrect password. Account was not deleted.")
     user_id = user["_id"]
     await db.conversations.delete_many({"user_id": user_id})

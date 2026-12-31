@@ -11,6 +11,15 @@ export default function SharedChatView({ slug }) {
   const theme = getStoredTheme();
 
   useEffect(() => {
+    document.documentElement.classList.toggle('theme-light', theme === 'light');
+    document.documentElement.classList.toggle('theme-dark', theme === 'dark');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', theme === 'light' ? '#f7f7f8' : '#000000');
+    }
+  }, [theme]);
+
+  useEffect(() => {
     let cancelled = false;
     api
       .getSharedChat(slug)

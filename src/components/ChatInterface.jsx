@@ -158,35 +158,53 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
 
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [viewportHeight, setViewportHeight] = useState(() =>
-    typeof window !== 'undefined' ? (window.visualViewport?.height || window.innerHeight) : null
-  );
+  const [viewportMetrics, setViewportMetrics] = useState(() => {
+    if (typeof window === 'undefined') return { height: null, offsetTop: 0 };
+    const vv = window.visualViewport;
+    return {
+      height: Math.round(vv?.height || window.innerHeight),
+      offsetTop: Math.round(vv?.offsetTop || 0),
+    };
+  });
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
 
-    const updateViewportHeight = () => {
-      const nextHeight = Math.round(window.visualViewport?.height || window.innerHeight);
-      setViewportHeight((prev) => (prev !== nextHeight ? nextHeight : prev));
-      if (window.innerWidth < 768 && (window.scrollY !== 0 || window.scrollX !== 0)) {
+    document.documentElement.classList.add('chat-locked');
+    document.body.classList.add('chat-locked');
+
+    const syncViewport = () => {
+      const vv = window.visualViewport;
+      const nextHeight = Math.round(vv?.height || window.innerHeight);
+      const nextOffsetTop = Math.round(vv?.offsetTop || 0);
+      setViewportMetrics((prev) =>
+        prev.height === nextHeight && prev.offsetTop === nextOffsetTop
+          ? prev
+          : { height: nextHeight, offsetTop: nextOffsetTop }
+      );
+      if (window.scrollY !== 0 || window.scrollX !== 0) {
         window.scrollTo(0, 0);
       }
     };
 
-    updateViewportHeight();
+    syncViewport();
     const vv = window.visualViewport;
     if (vv) {
-      vv.addEventListener('resize', updateViewportHeight);
-      vv.addEventListener('scroll', updateViewportHeight);
+      vv.addEventListener('resize', syncViewport);
+      vv.addEventListener('scroll', syncViewport);
     }
-    window.addEventListener('resize', updateViewportHeight);
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('scroll', syncViewport, { passive: true });
 
     return () => {
+      document.documentElement.classList.remove('chat-locked');
+      document.body.classList.remove('chat-locked');
       if (vv) {
-        vv.removeEventListener('resize', updateViewportHeight);
-        vv.removeEventListener('scroll', updateViewportHeight);
+        vv.removeEventListener('resize', syncViewport);
+        vv.removeEventListener('scroll', syncViewport);
       }
-      window.removeEventListener('resize', updateViewportHeight);
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('scroll', syncViewport);
     };
   }, []);
   const [copiedId, setCopiedId] = useState(null);
@@ -222,6 +240,7 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
   });
   const [showShortcuts, setShowShortcuts] = useState(false);
 
+  const messagesScrollRef = useRef(null);
   const messagesEndRef = useRef(null);
   const abortControllerRef = useRef(null);
   const renameInputRef = useRef(null);
@@ -239,9 +258,14 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
 
   useEffect(() => {
     document.documentElement.classList.toggle('theme-light', theme === 'light');
+    document.documentElement.classList.toggle('theme-dark', theme === 'dark');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', theme === 'light' ? '#f7f7f8' : '#000000');
+    }
     setStoredTheme(theme);
     return () => {
-      document.documentElement.classList.remove('theme-light');
+      document.documentElement.classList.remove('theme-light', 'theme-dark');
     };
   }, [theme]);
 
@@ -304,7 +328,12 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
 
   useEffect(() => {
     if (!messages.length && !loading) return;
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const container = messagesScrollRef.current;
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    } else {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' });
+    }
   }, [messages, loading]);
 
   useEffect(() => {
@@ -1211,11 +1240,15 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
 
   return (
     <div
-      className={`chat-app fixed inset-0 flex flex-col overflow-hidden ${theme === 'light' ? 'theme-light' : ''}`}
+      className={`chat-app fixed inset-x-0 flex flex-col overflow-hidden ${theme === 'light' ? 'theme-light' : 'theme-dark'}`}
       style={
-        viewportHeight
-          ? { height: `${viewportHeight}px`, maxHeight: `${viewportHeight}px` }
-          : { height: '100dvh', maxHeight: '100dvh' }
+        viewportMetrics.height
+          ? {
+              top: `${viewportMetrics.offsetTop}px`,
+              height: `${viewportMetrics.height}px`,
+              maxHeight: `${viewportMetrics.height}px`,
+            }
+          : { top: 0, height: '100dvh', maxHeight: '100dvh' }
       }
     >
       <Sidebar
@@ -1292,7 +1325,7 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
           sidebarOpen ? 'md:ml-72' : 'md:ml-0'
         }`}
       >
-        <header className="sticky top-0 z-20 flex h-[56px] shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 sm:h-[64px] sm:px-6">
+        <header className="sticky top-0 z-30 flex h-[54px] shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 sm:h-[64px] sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             {!sidebarOpen && (
               <button
@@ -1306,11 +1339,11 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
             <button
               type="button"
               onClick={() => setShowPersonalization(true)}
-              className="hidden items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] sm:flex"
+              className="flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] sm:text-xs"
               title="Switch persona or personalization"
             >
               <Sparkles size={12} />
-              <span>{activePersona.short}</span>
+              <span className="truncate">{activePersona.short}</span>
             </button>
             {personalization.study_mode && (
               <button
@@ -1364,7 +1397,10 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
           </div>
         </header>
 
-        <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 sm:px-6">
+        <div
+          ref={messagesScrollRef}
+          className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-3 sm:px-6"
+        >
           <div className="mx-auto flex min-h-full w-full min-w-0 max-w-[780px] flex-col">
             {messages.length === 0 && (
               isTemporary ? (
@@ -1693,7 +1729,7 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
           </div>
         </div>
 
-        <div className="shrink-0 px-3 pb-3 pt-2 sm:px-6 sm:pb-5">
+        <div className="shrink-0 px-2.5 pb-2.5 pt-1.5 sm:px-6 sm:pb-5 sm:pt-2">
           <form
             onSubmit={(event) => { event.preventDefault(); sendMessage(); }}
             className={`mx-auto flex w-full max-w-[780px] flex-col rounded-[20px] bg-[var(--bg-elevated)] px-3 pb-2.5 pt-1.5 sm:px-4 ${
@@ -1805,6 +1841,21 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
               rows={1}
               value={input}
               onChange={(event) => setInput(event.target.value)}
+              onFocus={() => {
+                const sync = () => {
+                  window.scrollTo(0, 0);
+                  const vv = window.visualViewport;
+                  if (vv) {
+                    setViewportMetrics({
+                      height: Math.round(vv.height),
+                      offsetTop: Math.round(vv.offsetTop),
+                    });
+                  }
+                };
+                window.requestAnimationFrame(sync);
+                window.setTimeout(sync, 80);
+                window.setTimeout(sync, 250);
+              }}
               onPaste={handleComposerPaste}
               onKeyDown={(event) => {
                 if (event.key === 'Tab' && slashMatches.length > 0) {
@@ -1827,7 +1878,7 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
                       : t.homePlaceholder
               }
               disabled={loading}
-              className="max-h-36 min-h-[48px] w-full resize-none bg-transparent px-1 py-2.5 text-sm leading-6 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none disabled:opacity-60"
+              className="max-h-36 min-h-[44px] w-full resize-none bg-transparent px-1 py-2 text-base leading-6 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none disabled:opacity-60 sm:min-h-[48px] sm:py-2.5 sm:text-sm"
             />
             <div className="flex items-center justify-between">
               <div ref={plusMenuRef} className="relative flex items-center">

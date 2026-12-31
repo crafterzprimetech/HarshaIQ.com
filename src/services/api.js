@@ -152,6 +152,7 @@ async function requestBlob(path, payload) {
 }
 
 export const api = {
+  warmup: () => fetch(`${API_BASE}/health`, { method: 'GET' }).catch(() => {}),
   register: (credentials) =>
     request('/auth/register', {
       method: 'POST',
