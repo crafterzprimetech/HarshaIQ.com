@@ -128,7 +128,10 @@ export default function App() {
     }
 
     if (user) {
-      applyRouteSeo(SEO_ROUTES['/']);
+      applyRouteSeo({
+        ...SEO_ROUTES['/'],
+        title: 'HarshaIQ',
+      });
       return;
     }
 

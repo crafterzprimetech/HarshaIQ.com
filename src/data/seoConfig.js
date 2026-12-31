@@ -16,7 +16,7 @@ export const SEO_ROUTES = {
   '/': {
     path: '/',
     canonical: `${SITE_URL}/`,
-    title: 'HarshaIQ - Smart AI Assistant for Writing, Learning & Coding',
+    title: 'HarshaIQ – AI Assistant',
     description:
       'Discover HarshaIQ, your intelligent AI assistant for writing, coding, learning and everyday tasks. Experience smarter conversations and AI-powered productivity.',
     ogTitle: 'HarshaIQ - Smart AI Assistant for Writing, Learning & Coding',
