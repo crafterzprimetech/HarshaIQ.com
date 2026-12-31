@@ -96,12 +96,26 @@ function harshaIqSeoRoutesPlugin() {
 export default defineConfig({
   plugins: [react(), harshaIqSeoRoutesPlugin()],
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom'],
-          'markdown-vendor': ['react-markdown'],
-          'icons-vendor': ['lucide-react'],
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'markdown-vendor',
+              test: /node_modules[\\/](?:react-markdown|unified|remark-.*|rehype-.*|mdast-.*|hast-.*|micromark.*|unist-.*|vfile.*)[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'icons-vendor',
+              test: /node_modules[\\/]lucide-react[\\/]/,
+              priority: 10,
+            },
+          ],
         },
       },
     },
