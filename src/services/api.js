@@ -25,11 +25,11 @@ export function clearAccessToken() {
 
 export function getStoredTheme() {
   const saved = localStorage.getItem(THEME_KEY);
-  return saved === 'light' ? 'light' : 'dark';
+  return saved === 'dark' ? 'dark' : 'light';
 }
 
 export function setStoredTheme(theme) {
-  localStorage.setItem(THEME_KEY, theme === 'light' ? 'light' : 'dark');
+  localStorage.setItem(THEME_KEY, theme === 'dark' ? 'dark' : 'light');
 }
 
 async function request(path, options = {}) {

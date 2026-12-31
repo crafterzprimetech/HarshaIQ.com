@@ -117,7 +117,7 @@ def to_personalization(user: dict[str, Any]) -> PersonalizationSettings:
         study_mode=prefs.get("study_mode", False),
         response_tone=prefs.get("response_tone", "balanced"),
         context_messages=prefs.get("context_messages", 20),
-        theme=prefs.get("theme", "dark"),
+        theme=prefs.get("theme", "light"),
         language=prefs.get("language", "en"),
     )
 

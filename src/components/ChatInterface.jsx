@@ -158,6 +158,37 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
 
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [viewportHeight, setViewportHeight] = useState(() =>
+    typeof window !== 'undefined' ? (window.visualViewport?.height || window.innerHeight) : null
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    const updateViewportHeight = () => {
+      const nextHeight = Math.round(window.visualViewport?.height || window.innerHeight);
+      setViewportHeight((prev) => (prev !== nextHeight ? nextHeight : prev));
+      if (window.innerWidth < 768 && (window.scrollY !== 0 || window.scrollX !== 0)) {
+        window.scrollTo(0, 0);
+      }
+    };
+
+    updateViewportHeight();
+    const vv = window.visualViewport;
+    if (vv) {
+      vv.addEventListener('resize', updateViewportHeight);
+      vv.addEventListener('scroll', updateViewportHeight);
+    }
+    window.addEventListener('resize', updateViewportHeight);
+
+    return () => {
+      if (vv) {
+        vv.removeEventListener('resize', updateViewportHeight);
+        vv.removeEventListener('scroll', updateViewportHeight);
+      }
+      window.removeEventListener('resize', updateViewportHeight);
+    };
+  }, []);
   const [copiedId, setCopiedId] = useState(null);
   const [exportingKey, setExportingKey] = useState(null);
   const [savedMemoryIdx, setSavedMemoryIdx] = useState(null);
@@ -1179,7 +1210,14 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
       : [];
 
   return (
-    <div className={`chat-app flex h-screen min-h-screen flex-col overflow-hidden ${theme === 'light' ? 'theme-light' : ''}`}>
+    <div
+      className={`chat-app fixed inset-0 flex flex-col overflow-hidden ${theme === 'light' ? 'theme-light' : ''}`}
+      style={
+        viewportHeight
+          ? { height: `${viewportHeight}px`, maxHeight: `${viewportHeight}px` }
+          : { height: '100dvh', maxHeight: '100dvh' }
+      }
+    >
       <Sidebar
         t={t}
         user={user}
@@ -1254,7 +1292,7 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
           sidebarOpen ? 'md:ml-72' : 'md:ml-0'
         }`}
       >
-        <header className="flex h-[64px] shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-3 sm:px-6">
+        <header className="sticky top-0 z-20 flex h-[56px] shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-main)] px-3 sm:h-[64px] sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             {!sidebarOpen && (
               <button
@@ -1345,18 +1383,18 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
                   </p>
                 </section>
               ) : (
-                <section className="flex flex-1 flex-col items-center justify-center py-8">
-                  <div className="relative h-[76px] w-[min(340px,88vw)] shrink-0 overflow-hidden">
+                <section className="flex flex-1 flex-col items-center justify-center py-3 sm:py-8">
+                  <div className="relative h-[56px] w-[min(280px,84vw)] shrink-0 overflow-hidden sm:h-[76px] sm:w-[min(340px,88vw)]">
                     <img
                       src="/harshaiq-logo.png"
                       alt="HarshaIQ"
                       fetchpriority="high"
-                      className={`pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] max-w-none -translate-x-1/2 -translate-y-1/2 ${
+                      className={`pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] max-w-none -translate-x-1/2 -translate-y-1/2 sm:h-[520px] sm:w-[520px] ${
                         theme === 'light' ? 'invert hue-rotate-180 mix-blend-multiply' : 'mix-blend-screen'
                       }`}
                     />
                   </div>
-                  <h1 className="mt-3 text-center font-serif text-[22px] font-normal tracking-tight sm:text-[25px]">
+                  <h1 className="mt-2 text-center font-serif text-[20px] font-normal tracking-tight sm:mt-3 sm:text-[25px]">
                     {greeting}, {displayName}
                   </h1>
                   <div className="mt-6 hidden w-full max-w-xl grid-cols-2 gap-2 md:grid">

@@ -161,7 +161,7 @@ class PersonalizationSettings(BaseModel):
     study_mode: bool = False
     response_tone: Literal["balanced", "concise", "detailed"] = "balanced"
     context_messages: int = Field(default=20, ge=4, le=30)
-    theme: Literal["dark", "light"] = "dark"
+    theme: Literal["dark", "light"] = "light"
     language: LanguageCode = "en"
 
 
