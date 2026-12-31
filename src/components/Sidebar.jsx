@@ -137,7 +137,7 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] px-3.5 pb-4 pt-4 shadow-2xl transition-transform duration-200 ${
+        className={`fixed inset-y-0 left-0 z-50 flex h-[100dvh] max-h-[100dvh] w-[min(18rem,86vw)] flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-sidebar)] px-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 shadow-2xl transition-transform duration-200 md:w-72 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -516,7 +516,7 @@ export default function Sidebar({
 
         {/* Workspace Actions & Account */}
         <div className="mt-3 space-y-2 border-t border-[var(--border-subtle)] pt-3">
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="grid grid-cols-3 gap-1.5">
             <button
               type="button"
               onClick={onOpenPersonalization}
@@ -539,7 +539,7 @@ export default function Sidebar({
               <Wrench size={14} /> Tools
             </button>
           </div>
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
               onClick={onOpenStudy}

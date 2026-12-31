@@ -135,9 +135,16 @@ function CodeBlock({ className, children }) {
 
 export default function MarkdownRenderer({ content }) {
   return (
-    <div className="prose-chat">
+    <div className="prose-chat min-w-0 max-w-full">
       <ReactMarkdown
         components={{
+          table({ children, ...props }) {
+            return (
+              <div className="my-3 w-full overflow-x-auto">
+                <table {...props}>{children}</table>
+              </div>
+            );
+          },
           code({ className, children, ...props }) {
             const text = String(children);
             const isBlock = Boolean(className) || text.includes('\n');

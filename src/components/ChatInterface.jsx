@@ -162,7 +162,7 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
     if (typeof window === 'undefined') return { height: null, offsetTop: 0 };
     const vv = window.visualViewport;
     return {
-      height: Math.round(vv?.height || window.innerHeight),
+      height: Math.round(vv?.height || document.documentElement?.clientHeight || window.innerHeight),
       offsetTop: Math.round(vv?.offsetTop || 0),
     };
   });
@@ -175,7 +175,9 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
 
     const syncViewport = () => {
       const vv = window.visualViewport;
-      const nextHeight = Math.round(vv?.height || window.innerHeight);
+      const nextHeight = Math.round(
+        vv?.height || document.documentElement?.clientHeight || window.innerHeight
+      );
       const nextOffsetTop = Math.round(vv?.offsetTop || 0);
       setViewportMetrics((prev) =>
         prev.height === nextHeight && prev.offsetTop === nextOffsetTop
@@ -195,6 +197,8 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
     }
     window.addEventListener('resize', syncViewport);
     window.addEventListener('scroll', syncViewport, { passive: true });
+    window.addEventListener('orientationchange', syncViewport);
+    window.addEventListener('pageshow', syncViewport);
 
     return () => {
       document.documentElement.classList.remove('chat-locked');
@@ -205,6 +209,8 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
       }
       window.removeEventListener('resize', syncViewport);
       window.removeEventListener('scroll', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
+      window.removeEventListener('pageshow', syncViewport);
     };
   }, []);
   const [copiedId, setCopiedId] = useState(null);
@@ -1377,10 +1383,12 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
                 onClick={exitTemporaryMode}
                 disabled={loading}
                 aria-label="Exit Temporary Chat"
-                className="flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-active)] px-3 py-1.5 text-xs font-medium transition hover:opacity-90 disabled:opacity-40"
+                className="flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-active)] px-2.5 py-1.5 text-xs font-medium transition hover:opacity-90 disabled:opacity-40 sm:px-3"
               >
                 <X size={14} />
-                <span>Exit Temporary</span>
+                <span>
+                  Exit<span className="hidden sm:inline"> Temporary</span>
+                </span>
               </button>
             ) : (
               <button
@@ -1419,8 +1427,12 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
                   </p>
                 </section>
               ) : (
-                <section className="flex flex-1 flex-col items-center justify-center py-3 sm:py-8">
-                  <div className="relative h-[56px] w-[min(280px,84vw)] shrink-0 overflow-hidden sm:h-[76px] sm:w-[min(340px,88vw)]">
+                <section
+                  className={`flex flex-1 flex-col items-center justify-center ${
+                    viewportMetrics.height && viewportMetrics.height < 540 ? 'py-2' : 'py-3 sm:py-8'
+                  }`}
+                >
+                  <div className="relative h-[52px] w-[min(260px,82vw)] shrink-0 overflow-hidden sm:h-[76px] sm:w-[min(340px,88vw)]">
                     <img
                       src="/harshaiq-logo.png"
                       alt="HarshaIQ AI Assistant"
@@ -1729,7 +1741,7 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
           </div>
         </div>
 
-        <div className="shrink-0 px-2.5 pb-2.5 pt-1.5 sm:px-6 sm:pb-5 sm:pt-2">
+        <div className="shrink-0 px-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-1.5 sm:px-6 sm:pb-5 sm:pt-2">
           <form
             onSubmit={(event) => { event.preventDefault(); sendMessage(); }}
             className={`mx-auto flex w-full max-w-[780px] flex-col rounded-[20px] bg-[var(--bg-elevated)] px-3 pb-2.5 pt-1.5 sm:px-4 ${
