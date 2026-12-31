@@ -241,7 +241,17 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
   const [showStudyModal, setShowStudyModal] = useState(false);
   const [showBookmarksModal, setShowBookmarksModal] = useState(false);
   const [attachedImages, setAttachedImages] = useState([]);
-  const [pwaPrompt, setPwaPrompt] = useState(null);
+  const [pwaPrompt, setPwaPrompt] = useState(() =>
+    typeof window !== 'undefined' ? window.__pwaInstallPrompt || null : null
+  );
+  const [isStandalone, setIsStandalone] = useState(() =>
+    typeof window !== 'undefined'
+      ? Boolean(
+          window.matchMedia?.('(display-mode: standalone)').matches ||
+            window.navigator?.standalone === true
+        )
+      : false
+  );
   const [comparePrompt, setComparePrompt] = useState(null);
   const [speakingId, setSpeakingId] = useState(null);
   const [toolsModalState, setToolsModalState] = useState({
@@ -331,10 +341,20 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
   useEffect(() => {
     const onBeforeInstall = (event) => {
       event.preventDefault();
+      window.__pwaInstallPrompt = event;
       setPwaPrompt(event);
     };
+    const onAppInstalled = () => {
+      window.__pwaInstallPrompt = null;
+      setPwaPrompt(null);
+      setIsStandalone(true);
+    };
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
   }, []);
 
   useEffect(() => {
@@ -1315,12 +1335,15 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
         onOpenTools={() => setToolsModalState({ open: true, tab: 'tools', tool: 'code_explain' })}
         onOpenStudy={() => setShowStudyModal(true)}
         onOpenBookmarks={() => setShowBookmarksModal(true)}
-        canInstallPwa={Boolean(pwaPrompt)}
+        canInstallPwa={!isStandalone}
         onInstallPwa={async () => {
-          if (!pwaPrompt) return;
-          pwaPrompt.prompt();
-          await pwaPrompt.userChoice.catch(() => {});
+          const promptEvent = pwaPrompt || window.__pwaInstallPrompt;
+          if (!promptEvent) return 'manual';
+          promptEvent.prompt();
+          await promptEvent.userChoice.catch(() => {});
+          window.__pwaInstallPrompt = null;
           setPwaPrompt(null);
+          return 'prompted';
         }}
         theme={theme}
         onToggleTheme={() =>

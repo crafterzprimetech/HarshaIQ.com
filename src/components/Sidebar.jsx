@@ -97,6 +97,7 @@ export default function Sidebar({
   const [confirmClearAll, setConfirmClearAll] = useState(false);
   const [confirmDeleteSession, setConfirmDeleteSession] = useState(null);
   const [assigningSessionId, setAssigningSessionId] = useState(null);
+  const [showInstallTip, setShowInstallTip] = useState(false);
 
   const query = search.trim().toLowerCase();
   const filteredSessions = sessions.filter((session) => {
@@ -556,13 +557,38 @@ export default function Sidebar({
             </button>
           </div>
           {canInstallPwa && onInstallPwa && (
-            <button
-              type="button"
-              onClick={onInstallPwa}
-              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] py-1.5 text-[11px] font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-hover)]"
-            >
-              <Download size={13} /> Install HarshaIQ App
-            </button>
+            <div className="space-y-1.5">
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await onInstallPwa();
+                  if (res === 'manual') {
+                    setShowInstallTip((prev) => !prev);
+                  } else {
+                    setShowInstallTip(false);
+                  }
+                }}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] py-1.5 text-[11px] font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-hover)]"
+              >
+                <Download size={13} /> Install HarshaIQ App
+              </button>
+              {showInstallTip && (
+                <div className="flex items-start justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-2.5 py-2 text-[10px] leading-relaxed text-[var(--text-secondary)]">
+                  <span>
+                    Tap your browser menu (<strong>⋮</strong> or <strong>Share</strong>) and choose{' '}
+                    <strong>Install app</strong> / <strong>Add to Home screen</strong>.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowInstallTip(false)}
+                    aria-label="Dismiss install tip"
+                    className="shrink-0 p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  >
+                    <X size={11} />
+                  </button>
+                </div>
+              )}
+            </div>
           )}
 
           <div className="flex items-center justify-between gap-2 px-1.5 py-1">
