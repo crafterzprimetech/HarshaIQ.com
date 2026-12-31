@@ -1,12 +1,20 @@
 {
+  "id": "/",
   "name": "HarshaIQ",
   "short_name": "HarshaIQ",
-  "description": "Multilingual AI assistant for chat, documents, study mode, voice, and visualizations.",
+  "description": "Smart AI assistant for writing, learning, coding, document Q&A, voice chat, and everyday productivity.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f7f7f8",
   "theme_color": "#f7f7f8",
+  "categories": ["productivity", "education", "utilities"],
   "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "/harshaiq-logo.png",
       "sizes": "512x512",

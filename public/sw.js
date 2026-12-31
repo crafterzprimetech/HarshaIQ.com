@@ -3,7 +3,7 @@ const CACHE_NAME = 'harshaiq-shell-v1';
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(['/', '/manifest.webmanifest']).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(['/', '/manifest.webmanifest', '/favicon.svg']).catch(() => {}))
   );
 });
 

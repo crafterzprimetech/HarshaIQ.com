@@ -6,16 +6,66 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
     />
+    <title>HarshaIQ - Smart AI Assistant for Writing, Learning &amp; Coding</title>
     <meta
       name="description"
-      content="HarshaIQ is a multilingual AI assistant for writing, learning, coding, and everyday questions."
+      content="Discover HarshaIQ, your intelligent AI assistant for writing, coding, learning and everyday tasks. Experience smarter conversations and AI-powered productivity."
     />
-    <link rel="icon" type="image/png" href="/harshaiq-logo.png" />
-    <link rel="apple-touch-icon" href="/harshaiq-logo.png" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="author" content="HarshaIQ" />
+    <meta name="application-name" content="HarshaIQ" />
+    <link rel="canonical" href="https://harshaiqq.vercel.app/" />
+
+    <!-- Favicons & App Manifest -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/harshaiq-logo.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/harshaiq-logo.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="HarshaIQ" />
     <meta name="theme-color" content="#f7f7f8" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HarshaIQ" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://harshaiqq.vercel.app/" />
+    <meta
+      property="og:title"
+      content="HarshaIQ - Smart AI Assistant for Writing, Learning &amp; Coding"
+    />
+    <meta
+      property="og:description"
+      content="Chat in 6 languages, analyze PDF/DOCX/CSV documents, debug code, generate study flashcards &amp; quizzes, and use Temporary Chat with HarshaIQ."
+    />
+    <meta property="og:image" content="https://harshaiqq.vercel.app/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta
+      property="og:image:alt"
+      content="HarshaIQ - Smart AI Assistant for Writing, Learning and Coding"
+    />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="HarshaIQ - Smart AI Assistant for Writing, Learning &amp; Coding"
+    />
+    <meta
+      name="twitter:description"
+      content="Discover HarshaIQ, your intelligent AI assistant for writing, coding, learning, document Q&amp;A, and everyday tasks."
+    />
+    <meta name="twitter:image" content="https://harshaiqq.vercel.app/og-image.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="HarshaIQ - Smart AI Assistant for Writing, Learning and Coding"
+    />
+
+    <!-- Fonts (Non-blocking preload + swap) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -35,10 +85,152 @@
         href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Noto+Sans+Tamil:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
       />
     </noscript>
-    <title>HarshaIQ</title>
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://harshaiqq.vercel.app/#organization",
+            "name": "HarshaIQ",
+            "alternateName": [
+              "Harsha IQ",
+              "HarshaIQQ",
+              "HarshIQ",
+              "Harsha AI",
+              "HarshaIQ AI",
+              "HarshaIQ Assistant"
+            ],
+            "url": "https://harshaiqq.vercel.app/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://harshaiqq.vercel.app/harshaiq-logo.png",
+              "width": 512,
+              "height": 512
+            },
+            "sameAs": [
+              "https://github.com/crafterzprimetech/HarshaIQ.com"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://harshaiqq.vercel.app/#website",
+            "name": "HarshaIQ",
+            "alternateName": ["Harsha IQ", "HarshaIQQ", "HarshIQ", "Harsha AI"],
+            "url": "https://harshaiqq.vercel.app/",
+            "description": "Discover HarshaIQ, your intelligent AI assistant for writing, coding, learning and everyday tasks.",
+            "inLanguage": ["en", "ta", "hi", "te", "ml", "es"],
+            "publisher": {
+              "@id": "https://harshaiqq.vercel.app/#organization"
+            }
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://harshaiqq.vercel.app/#app",
+            "name": "HarshaIQ",
+            "alternateName": ["Harsha IQ", "HarshaIQQ", "HarshIQ", "Harsha AI Assistant"],
+            "applicationCategory": "ProductivityApplication",
+            "applicationSubCategory": "Artificial Intelligence Assistant",
+            "operatingSystem": "Web Browser (Desktop, Android, iOS)",
+            "url": "https://harshaiqq.vercel.app/",
+            "image": "https://harshaiqq.vercel.app/og-image.jpg",
+            "screenshot": "https://harshaiqq.vercel.app/og-image.jpg",
+            "description": "HarshaIQ is a multilingual AI assistant powered by Google Gemini AI for writing, coding, study flashcards and quizzes, PDF/DOCX/TXT/CSV document Q&A, image analysis, and Temporary Chat.",
+            "inLanguage": ["en", "ta", "hi", "te", "ml", "es"],
+            "featureList": [
+              "Multilingual AI chat in English, Tamil, Hindi, Telugu, Malayalam, and Spanish",
+              "Six specialized AI personas including Developer, Teacher, Researcher, Writer, and Interview Assistant",
+              "PDF, DOCX, TXT, and CSV document upload, preview, summarization, and multi-document Q&A",
+              "Developer workbench for code explanation, debugging, formatting, and language detection",
+              "Interactive Mermaid flowcharts, bar/line/pie charts, and live HTML/SVG code preview",
+              "Student Study Mode with AI flashcards, graded quizzes, score tracking, and focus timer",
+              "Hands-free browser Voice Chat with daily allowance and per-message Read Aloud",
+              "Non-persistent Temporary Chat, folder organization, and full JSON account export"
+            ],
+            "publisher": {
+              "@id": "https://harshaiqq.vercel.app/#organization"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://harshaiqq.vercel.app/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is HarshaIQ (also searched as Harsha IQ, Harsha AI, HarshaIQQ, or HarshIQ)?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "HarshaIQ is a web-based multilingual AI assistant powered by Google Gemini AI, designed for writing, coding, learning, document Q&A, and everyday productivity. The official website is https://harshaiqq.vercel.app/."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which languages does the HarshaIQ AI Assistant support?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "HarshaIQ supports 6 languages for both the interface and AI responses: English, Tamil, Hindi, Telugu, Malayalam, and Spanish."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What document formats can I upload to HarshaIQ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "You can upload PDF, DOCX, TXT, and CSV files up to 5 MB each, attach up to 3 documents per conversation for Q&A or summarization, and export responses as PDF, DOCX, TXT, or Markdown."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does Temporary Chat protect privacy in HarshaIQ?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Temporary Chat keeps sessions in temporary server memory (expiring after 2 hours), excludes them from saved chat history, and does not read from or write to long-term AI Memory."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do Voice Chat and Study Tools work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Voice Chat uses your browser Speech Recognition and speech synthesis for hands-free conversations with a 5-minute daily usage allowance (resetting daily at 00:00 UTC). Study Mode provides guided teaching, interactive flashcards, graded quizzes, score tracking, and a 25/5 Pomodoro focus timer."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How can I contact the HarshaIQ team or report an issue?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "You can reach the open-source repository and issue tracker at https://github.com/crafterzprimetech/HarshaIQ.com for bug reports, feature feedback, or technical inquiries."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body class="bg-[#f7f7f8] text-[#000000] antialiased">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width: 760px; margin: 40px auto; padding: 0 20px; font-family: sans-serif;">
+        <h1>HarshaIQ - Smart AI Assistant for Writing, Learning &amp; Coding</h1>
+        <p>
+          HarshaIQ (also searched as Harsha IQ, HarshaIQQ, HarshIQ, and Harsha AI) is an
+          intelligent multilingual AI assistant powered by Google Gemini AI.
+        </p>
+        <h2>Core Capabilities</h2>
+        <ul>
+          <li>Multilingual conversations in English, Tamil, Hindi, Telugu, Malayalam, and Spanish</li>
+          <li>Developer tools for code explanation, debugging, formatting, and Mermaid/chart rendering</li>
+          <li>PDF, DOCX, TXT, and CSV document analysis, Q&amp;A, and export</li>
+          <li>Study Mode with AI flashcards, quizzes, and a 25/5 focus timer</li>
+          <li>Private Temporary Chat and browser Voice Chat</li>
+        </ul>
+        <p>Enable JavaScript to sign in and use HarshaIQ at https://harshaiqq.vercel.app/.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

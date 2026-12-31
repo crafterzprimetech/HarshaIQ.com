@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowLeft, Loader2, MessageSquare } from 'lucide-react';
 import { api, getStoredTheme } from '../services/api';
-import MarkdownRenderer from './MarkdownRenderer';
+
+const MarkdownRenderer = lazy(() => import('./MarkdownRenderer'));
 
 export default function SharedChatView({ slug }) {
   const [data, setData] = useState(null);
@@ -14,7 +15,12 @@ export default function SharedChatView({ slug }) {
     api
       .getSharedChat(slug)
       .then((res) => {
-        if (!cancelled) setData(res);
+        if (!cancelled) {
+          setData(res);
+          if (res?.title) {
+            document.title = `${res.title} – Shared Chat | HarshaIQ`;
+          }
+        }
       })
       .catch((err) => {
         if (!cancelled) setError(err.message || 'Shared chat not found.');
@@ -82,7 +88,8 @@ export default function SharedChatView({ slug }) {
                         <img
                           key={i}
                           src={src}
-                          alt="Shared attachment"
+                          alt="Shared conversation attachment"
+                          loading="lazy"
                           className="max-h-40 rounded-xl border border-[var(--border-subtle)] object-contain"
                         />
                       ))}
@@ -94,7 +101,9 @@ export default function SharedChatView({ slug }) {
                 </div>
               ) : (
                 <div key={idx} className="max-w-full text-[14px] leading-[1.6]">
-                  <MarkdownRenderer content={msg.text} />
+                  <Suspense fallback={<div className="whitespace-pre-wrap">{msg.text}</div>}>
+                    <MarkdownRenderer content={msg.text} />
+                  </Suspense>
                 </div>
               )
             )}

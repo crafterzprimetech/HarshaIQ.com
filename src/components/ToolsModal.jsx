@@ -115,6 +115,7 @@ export default function ToolsModal({ open, onClose, initialTab = 'tools', initia
         aria-label="Developer Tools and Prompt Library"
         className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-2xl"
       >
+        <h2 className="sr-only">Developer Tools and Prompt Library</h2>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-5 py-3.5">
           <div className="flex items-center gap-2">
             <button

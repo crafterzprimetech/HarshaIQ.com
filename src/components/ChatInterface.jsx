@@ -32,16 +32,16 @@ import { PERSONAS } from '../data/prompts';
 import { TRANSLATIONS } from '../data/translations';
 import { api, getStoredTheme, setStoredTheme } from '../services/api';
 import { generatePdfBlob } from '../utils/pdfExporter';
-import CompareModal from './CompareModal';
-import DocumentModal from './DocumentModal';
-import PersonalizationModal from './PersonalizationModal';
-import SavedBookmarksModal from './SavedBookmarksModal';
 import Sidebar from './Sidebar';
-import StudyModal from './StudyModal';
-import ToolsModal from './ToolsModal';
-import VoiceChatModal from './VoiceChatModal';
 
+const CompareModal = lazy(() => import('./CompareModal'));
+const DocumentModal = lazy(() => import('./DocumentModal'));
 const MarkdownRenderer = lazy(() => import('./MarkdownRenderer'));
+const PersonalizationModal = lazy(() => import('./PersonalizationModal'));
+const SavedBookmarksModal = lazy(() => import('./SavedBookmarksModal'));
+const StudyModal = lazy(() => import('./StudyModal'));
+const ToolsModal = lazy(() => import('./ToolsModal'));
+const VoiceChatModal = lazy(() => import('./VoiceChatModal'));
 
 const SLASH_COMMANDS = [
   {
@@ -1387,7 +1387,9 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
                   <div className="relative h-[56px] w-[min(280px,84vw)] shrink-0 overflow-hidden sm:h-[76px] sm:w-[min(340px,88vw)]">
                     <img
                       src="/harshaiq-logo.png"
-                      alt="HarshaIQ"
+                      alt="HarshaIQ AI Assistant"
+                      width="512"
+                      height="512"
                       fetchpriority="high"
                       className={`pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] max-w-none -translate-x-1/2 -translate-y-1/2 sm:h-[520px] sm:w-[520px] ${
                         theme === 'light' ? 'invert hue-rotate-180 mix-blend-multiply' : 'mix-blend-screen'
@@ -1461,6 +1463,7 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
                                     key={imgIdx}
                                     src={src}
                                     alt="Attached screenshot or photo"
+                                    loading="lazy"
                                     className="max-h-40 rounded-xl border border-[var(--border-subtle)] object-contain"
                                   />
                                 ))}
@@ -1921,105 +1924,107 @@ export default function ChatInterface({ user, onLogout, language, onLanguageChan
         </div>
       </main>
 
-      <PersonalizationModal
-        open={showPersonalization}
-        onClose={() => setShowPersonalization(false)}
-        personalization={personalization}
-        onUpdatePersonalization={handleUpdatePersonalization}
-        memories={memories}
-        onAddMemory={handleAddMemory}
-        onDeleteMemory={async (memoryId) => {
-          await api.deleteMemory(memoryId);
-          setMemories((prev) => prev.filter((item) => item.id !== memoryId));
-        }}
-        onClearMemories={async () => {
-          await api.clearMemories();
-          setMemories([]);
-        }}
-        onOpenStudyModal={() => setShowStudyModal(true)}
-        onAccountDeleted={() => {
-          clearTemporaryState({ keepalive: true });
-          onLogout();
-        }}
-      />
+      <Suspense fallback={null}>
+        <PersonalizationModal
+          open={showPersonalization}
+          onClose={() => setShowPersonalization(false)}
+          personalization={personalization}
+          onUpdatePersonalization={handleUpdatePersonalization}
+          memories={memories}
+          onAddMemory={handleAddMemory}
+          onDeleteMemory={async (memoryId) => {
+            await api.deleteMemory(memoryId);
+            setMemories((prev) => prev.filter((item) => item.id !== memoryId));
+          }}
+          onClearMemories={async () => {
+            await api.clearMemories();
+            setMemories([]);
+          }}
+          onOpenStudyModal={() => setShowStudyModal(true)}
+          onAccountDeleted={() => {
+            clearTemporaryState({ keepalive: true });
+            onLogout();
+          }}
+        />
 
-      <DocumentModal
-        open={showDocuments}
-        onClose={() => setShowDocuments(false)}
-        documents={documents}
-        attachedDocuments={attachedDocuments}
-        onDocumentUploaded={(doc) => {
-          setDocuments((prev) => [doc, ...prev]);
-          setAttachedDocuments((prev) => [doc, ...prev.filter((d) => d.id !== doc.id)].slice(0, 3));
-        }}
-        onDeleteDocument={async (docId) => {
-          await api.deleteDocument(docId);
-          setDocuments((prev) => prev.filter((item) => item.id !== docId));
-          setAttachedDocuments((prev) => prev.filter((item) => item.id !== docId));
-        }}
-        onAttachDocuments={(docs) => {
-          setAttachedDocuments(docs.slice(0, 3));
-          composerInputRef.current?.focus();
-        }}
-        onSummarizeDocument={(doc) => {
-          setAttachedDocuments([doc]);
-          sendMessage(`Summarize the attached document "${doc.filename}" clearly with key points.`, {
-            documentOverride: doc,
-          });
-        }}
-      />
+        <DocumentModal
+          open={showDocuments}
+          onClose={() => setShowDocuments(false)}
+          documents={documents}
+          attachedDocuments={attachedDocuments}
+          onDocumentUploaded={(doc) => {
+            setDocuments((prev) => [doc, ...prev]);
+            setAttachedDocuments((prev) => [doc, ...prev.filter((d) => d.id !== doc.id)].slice(0, 3));
+          }}
+          onDeleteDocument={async (docId) => {
+            await api.deleteDocument(docId);
+            setDocuments((prev) => prev.filter((item) => item.id !== docId));
+            setAttachedDocuments((prev) => prev.filter((item) => item.id !== docId));
+          }}
+          onAttachDocuments={(docs) => {
+            setAttachedDocuments(docs.slice(0, 3));
+            composerInputRef.current?.focus();
+          }}
+          onSummarizeDocument={(doc) => {
+            setAttachedDocuments([doc]);
+            sendMessage(`Summarize the attached document "${doc.filename}" clearly with key points.`, {
+              documentOverride: doc,
+            });
+          }}
+        />
 
-      <StudyModal
-        open={showStudyModal}
-        onClose={() => setShowStudyModal(false)}
-        documents={documents}
-        language={language}
-      />
+        <StudyModal
+          open={showStudyModal}
+          onClose={() => setShowStudyModal(false)}
+          documents={documents}
+          language={language}
+        />
 
-      <CompareModal
-        open={Boolean(comparePrompt)}
-        onClose={() => setComparePrompt(null)}
-        prompt={comparePrompt || ''}
-        language={language}
-      />
+        <CompareModal
+          open={Boolean(comparePrompt)}
+          onClose={() => setComparePrompt(null)}
+          prompt={comparePrompt || ''}
+          language={language}
+        />
 
-      <SavedBookmarksModal
-        open={showBookmarksModal}
-        onClose={() => setShowBookmarksModal(false)}
-        onJumpToConversation={(convId) => {
-          if (isTemporaryRef.current) {
-            isTemporaryRef.current = false;
-            setIsTemporary(false);
-            clearTemporaryState();
-          }
-          setActiveId(convId);
-        }}
-        onUnbookmark={(convId, idx) => {
-          updateSession(convId, (cur) => ({
-            ...cur,
-            messages: cur.messages.map((m, i) => (i === idx ? { ...m, bookmarked: false } : m)),
-          }));
-        }}
-      />
+        <SavedBookmarksModal
+          open={showBookmarksModal}
+          onClose={() => setShowBookmarksModal(false)}
+          onJumpToConversation={(convId) => {
+            if (isTemporaryRef.current) {
+              isTemporaryRef.current = false;
+              setIsTemporary(false);
+              clearTemporaryState();
+            }
+            setActiveId(convId);
+          }}
+          onUnbookmark={(convId, idx) => {
+            updateSession(convId, (cur) => ({
+              ...cur,
+              messages: cur.messages.map((m, i) => (i === idx ? { ...m, bookmarked: false } : m)),
+            }));
+          }}
+        />
 
-      <ToolsModal
-        open={toolsModalState.open}
-        onClose={() => setToolsModalState((prev) => ({ ...prev, open: false }))}
-        initialTab={toolsModalState.tab}
-        initialTool={toolsModalState.tool}
-        onInsertPrompt={(prompt) => {
-          setInput(prompt);
-          window.setTimeout(() => composerInputRef.current?.focus(), 50);
-        }}
-      />
+        <ToolsModal
+          open={toolsModalState.open}
+          onClose={() => setToolsModalState((prev) => ({ ...prev, open: false }))}
+          initialTab={toolsModalState.tab}
+          initialTool={toolsModalState.tool}
+          onInsertPrompt={(prompt) => {
+            setInput(prompt);
+            window.setTimeout(() => composerInputRef.current?.focus(), 50);
+          }}
+        />
 
-      <VoiceChatModal
-        open={showVoiceChat}
-        onClose={() => setShowVoiceChat(false)}
-        language={language}
-        isTemporary={isTemporary}
-        onSendVoiceTurn={(text) => sendMessage(text, { rethrow: true })}
-      />
+        <VoiceChatModal
+          open={showVoiceChat}
+          onClose={() => setShowVoiceChat(false)}
+          language={language}
+          isTemporary={isTemporary}
+          onSendVoiceTurn={(text) => sendMessage(text, { rethrow: true })}
+        />
+      </Suspense>
 
       {showShortcuts && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">

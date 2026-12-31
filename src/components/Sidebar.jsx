@@ -145,7 +145,9 @@ export default function Sidebar({
           <div className="relative h-8 w-[108px] overflow-hidden">
             <img
               src="/harshaiq-logo.png"
-              alt="HarshaIQ"
+              alt="HarshaIQ AI Assistant"
+              width="512"
+              height="512"
               className={`absolute left-1/2 top-1/2 h-40 w-40 max-w-none -translate-x-1/2 -translate-y-1/2 ${
                 theme === 'light' ? 'invert hue-rotate-180 mix-blend-multiply' : 'mix-blend-screen'
               }`}
